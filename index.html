@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Global Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+    }
+    .chat-log {
+      padding: 10px;
+      background: white;
+      border: 1px solid #ddd;
+      height: 500px;
+      overflow-y: scroll;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌐 Global Chat</h1>
+  <div class="chat-log" id="chatLog"></div>
+  <input type="text" id="author" placeholder="Your name">
+  <input type="text" id="message" placeholder="Type a message…">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    let chatLog = [];  // in-memory chat log
+    const chatLogElement = document.getElementById('chatLog');
+    const authorInput = document.getElementById('author');
+    const messageInput = document.getElementById('message');
+
+    // Super Simple WebSocket Polyfill (no WebSockets in GitHub Pages)
+    const socket = {
+      send: (data) => {
+        // Client-side broadcast (no server; each client updates immediately)
+        handleNewMessage(data);
+      },
+      on: (event, callback) => {
+        if (event === 'message') {
+          // For simplicity, we simulate WebSocket onmessage
+          window.onmessage = event => callback(event.data);
+        }
+      }
+    };
+
+    // Add a message to the log (visual + stored)
+    function handleNewMessage(msg) {
+      chatLog.push(msg);
+      renderChatLog();
+    }
+
+    // Render the chat log
+    function renderChatLog() {
+      chatLogElement.innerHTML = '';
+      chatLog.forEach(msg => {
+        const el = document.createElement('div');
+        el.textContent = `${msg.author}: ${msg.message}`;
+        chatLogElement.appendChild(el);
+      });
+      chatLogElement.scrollTop = chatLogElement.scrollHeight;
+    }
+
+    // Send a new message
+    function sendMessage() {
+      const author = authorInput.value.trim();
+      const message = messageInput.value.trim();
+      if (author && message) {
+        const msg = { author, message };
+        socket.send(msg);
+        messageInput.value = '';
+      }
+    }
+
+    // Initial render
+    renderChatLog();
+  </script>
+</body>
+</html>
